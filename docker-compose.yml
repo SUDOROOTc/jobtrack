@@ -1,0 +1,33 @@
+# Services de développement local : PostgreSQL + Mailpit.
+# Les identifiants sont lus depuis le fichier .env à la racine (voir .env.example).
+# Lancement : docker compose up -d
+
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      # ":?" fait échouer docker compose avec un message clair si la variable manque.
+      POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER manquant dans .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD manquant dans .env}
+      POSTGRES_DB: ${POSTGRES_DB:?POSTGRES_DB manquant dans .env}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      # "$$" : le "$" est transmis tel quel au conteneur (et non interprété par compose).
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    ports:
+      - "1025:1025" # SMTP : Django envoie ses mails ici
+      - "8025:8025" # Interface web : http://localhost:8025
+
+volumes:
+  pgdata:

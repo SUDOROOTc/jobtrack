@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "django.contrib.postgres",  # ArrayField et fonctionnalités propres à PostgreSQL
     # Tierces
     "rest_framework",
     "corsheaders",
@@ -107,6 +108,10 @@ USE_TZ = True  # dates stockées en UTC, converties dans TIME_ZONE à l'affichag
 # --- Fichiers statiques ---
 
 STATIC_URL = "static/"
+
+# Fichiers envoyés (CV). En local : backend/media/ (ignoré par git).
+MEDIA_URL = "media/"
+MEDIA_ROOT = BASE_DIR / "media"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 

@@ -1,0 +1,51 @@
+# SonarQube en local : analyse de la qualité du code (bugs, failles, code smells, duplication).
+# Fichier séparé de docker-compose.yml : SonarQube consomme ~2 Go de RAM, on ne le lance qu'au besoin.
+#
+#   Démarrer le serveur : docker compose -f docker-compose.sonar.yml up -d sonarqube
+#   Lancer une analyse  : docker compose -f docker-compose.sonar.yml run --rm scanner
+#   Arrêter             : docker compose -f docker-compose.sonar.yml down
+#
+# Interface web : http://localhost:9000 (premier login admin / admin, changement imposé).
+
+services:
+  sonarqube:
+    image: sonarqube:community
+    environment:
+      # Désactive les vérifications système d'Elasticsearch (indispensable sous Docker Desktop
+      # Windows, sans danger en local). Base H2 embarquée : suffisante pour un usage local.
+      SONAR_ES_BOOTSTRAP_CHECKS_DISABLE: "true"
+    ports:
+      - "9000:9000"
+    volumes:
+      - sonarqube_data:/opt/sonarqube/data
+      - sonarqube_extensions:/opt/sonarqube/extensions
+      - sonarqube_logs:/opt/sonarqube/logs
+
+  # Le scanner lit le code, l'envoie au serveur, puis s'arrête (service "one-shot").
+  scanner:
+    image: sonarsource/sonar-scanner-cli
+    profiles: ["scan"] # pas démarré par "up", seulement par "run"
+    environment:
+      SONAR_HOST_URL: http://sonarqube:9000 # nom du service dans le réseau Docker
+      # ":-" (et non ":?") : le serveur doit pouvoir démarrer avant qu'on ait créé le jeton.
+      SONAR_TOKEN: ${SONAR_TOKEN:-}
+    volumes:
+      - .:/usr/src # tout le dépôt ; la config est dans sonar-project.properties
+    # coverage.xml est produit dans le conteneur backend, qui voit le code dans /app :
+    # ses chemins (config/settings.py) ne correspondent pas à ceux du scanner
+    # (/usr/src/backend/config/settings.py). On réécrit la racine dans une copie, puis on scanne.
+    command:
+      - bash
+      - -c
+      - >-
+        if [ -f backend/coverage.xml ]; then
+        perl -0pe 's#<sources>.*?</sources>#<sources><source>/usr/src/backend</source></sources>#s'
+        backend/coverage.xml > /tmp/coverage.xml; fi;
+        exec sonar-scanner -Dsonar.python.coverage.reportPaths=/tmp/coverage.xml
+    depends_on:
+      - sonarqube
+
+volumes:
+  sonarqube_data:
+  sonarqube_extensions:
+  sonarqube_logs:

@@ -11,8 +11,16 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# En dev, le code est remplacé par le volume monté (voir docker-compose.yml).
-COPY . .
+# Liste blanche : on copie uniquement ce dont l'app a besoin, jamais "COPY . ." qui
+# embarquerait tout fichier présent dans le dossier (.env, CV envoyés...).
+# En dev, ce code est de toute façon remplacé par le volume monté (voir docker-compose.yml).
+COPY manage.py pyproject.toml ./
+COPY config/ config/
+COPY tracker/ tracker/
+
+# Utilisateur sans privilèges : si l'app est compromise, l'attaquant n'est pas root.
+RUN useradd --create-home --uid 1000 app
+USER app
 
 EXPOSE 8000
 CMD ["python", "manage.py", "runserver", "0.0.0.0:8000"]

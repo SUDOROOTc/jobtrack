@@ -3,3 +3,7 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .ruff_cache/
+# Secrets et fichiers envoyés : ne doivent jamais finir dans une image.
+.env
+.env.*
+media/

@@ -11,4 +11,5 @@ django-cors-headers==4.9.0
 # --- Qualité (tests + lint) ---
 pytest==9.2.0
 pytest-django==4.14.0
+pytest-cov==7.1.0
 ruff==0.17.6

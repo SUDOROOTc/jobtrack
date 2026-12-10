@@ -5,6 +5,8 @@ __pycache__/
 venv/
 *.sqlite3
 htmlcov/
+.coverage
+coverage.xml
 .pytest_cache/
 .ruff_cache/
 

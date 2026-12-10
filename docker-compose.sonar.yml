@@ -31,6 +31,17 @@ services:
       SONAR_TOKEN: ${SONAR_TOKEN:-}
     volumes:
       - .:/usr/src # tout le dépôt ; la config est dans sonar-project.properties
+    # coverage.xml est produit dans le conteneur backend, qui voit le code dans /app :
+    # ses chemins (config/settings.py) ne correspondent pas à ceux du scanner
+    # (/usr/src/backend/config/settings.py). On réécrit la racine dans une copie, puis on scanne.
+    command:
+      - bash
+      - -c
+      - >-
+        if [ -f backend/coverage.xml ]; then
+        perl -0pe 's#<sources>.*?</sources>#<sources><source>/usr/src/backend</source></sources>#s'
+        backend/coverage.xml > /tmp/coverage.xml; fi;
+        exec sonar-scanner -Dsonar.python.coverage.reportPaths=/tmp/coverage.xml
     depends_on:
       - sonarqube
 

@@ -4,7 +4,14 @@
 DJANGO_SETTINGS_MODULE = "config.settings"
 testpaths = ["tests"]
 python_files = ["test_*.py"]
-addopts = "-ra"  # résumé des tests ignorés/échoués en fin de run
+# -ra : résumé des tests ignorés/échoués. --cov : mesure de couverture, rapport
+# coverage.xml lu par SonarQube (sonar-project.properties).
+addopts = "-ra --cov --cov-report=term-missing --cov-report=xml"
+
+[tool.coverage.run]
+source = ["."]
+omit = ["*/migrations/*", "tests/*", "manage.py"]
+relative_files = true  # chemins relatifs dans coverage.xml (le conteneur voit /app, pas backend/)
 
 [tool.ruff]
 target-version = "py312"

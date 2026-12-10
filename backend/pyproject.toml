@@ -1,0 +1,25 @@
+# Configuration des outils du backend (pas de packaging : ce n'est pas une librairie).
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings"
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+addopts = "-ra"  # résumé des tests ignorés/échoués en fin de run
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+extend-exclude = ["*/migrations/*"]  # fichiers générés par Django
+
+[tool.ruff.lint]
+select = [
+    "E",   # erreurs de style (pycodestyle)
+    "F",   # erreurs logiques : imports inutilisés, variables non définies (pyflakes)
+    "I",   # ordre des imports (isort)
+    "UP",  # syntaxe Python moderne (pyupgrade)
+    "B",   # bugs fréquents (flake8-bugbear)
+    "DJ",  # bonnes pratiques Django
+]
+
+[tool.ruff.format]
+quote-style = "double"

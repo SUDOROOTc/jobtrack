@@ -7,6 +7,8 @@ venv/
 htmlcov/
 .pytest_cache/
 .ruff_cache/
+.scannerwork/
+backend/media/
 
 # Node / Vite
 node_modules/
